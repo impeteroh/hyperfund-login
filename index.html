@@ -2,12 +2,13 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://iyrwnxdydxebcobwfloz.supabase.co">
 <meta name="robots" content="noindex"><title>Weekly login</title>
-<style>body{font:18px system-ui;max-width:28rem;margin:2rem auto;padding:0 1rem}button,input{font:inherit;width:100%;box-sizing:border-box;padding:1rem;margin:.6rem 0}output{display:block;margin-top:1rem;font-weight:600}</style>
+<style>body{font:18px system-ui;max-width:28rem;margin:2rem auto;padding:0 1rem}button,input{font:inherit;width:100%;box-sizing:border-box;padding:1rem;margin:.6rem 0}button:disabled{opacity:.4}output{display:block;margin-top:1rem;font-weight:600}</style>
 <h1>Weekly Schwab login</h1>
+<output id="o"></output>
 <button id="a">1. Log in to Schwab</button>
 <p>After you approve, the page will fail to load. That is expected. Tap the address bar, copy the whole address, and come straight back. It lasts about 30 seconds.</p>
 <button id="b">2. Paste and finish</button>
-<input id="p" placeholder="If that fails, paste the address here" aria-label="Address from the page that failed to load" autocomplete="off" autocapitalize="off" spellcheck="false"><output id="o"></output>
+<input id="p" placeholder="If that fails, paste the address here" aria-label="Address from the page that failed to load" autocomplete="off" autocapitalize="off" spellcheck="false">
 <script>
 const base='https://iyrwnxdydxebcobwfloz.supabase.co/functions/v1/hyperfund-collector/',key=location.hash.slice(1),say=t=>o.textContent=t;
 const post=async(p,b)=>{const r=await fetch(base+p,{method:'POST',headers:{'content-type':'application/json','x-hyperfund-key':key},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
@@ -15,4 +16,6 @@ a.onclick=async()=>{if(!key)return say('Open this page from your saved bookmark.
 const finish=async text=>{try{say('Working...');const r=await post('login-finish',{pasted:text});p.value='';navigator.clipboard?.writeText('').catch(()=>{});
 say('Done. Next login by '+new Date(r.next_login_by).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET. Sync: '+r.sync)}catch(e){p.value='';say('Not renewed: '+e.message)}};
 b.onclick=async()=>{if(!key)return say('Open this page from your saved bookmark.');let t=p.value;if(!t)try{t=await navigator.clipboard.readText()}catch{p.focus();return say('Your browser blocked the paste. Paste the address into the box, then tap 2 again.')}finish(t)};
+if(!key)say('Open this page from your saved bookmark.');
+else fetch(base+'health').then(r=>r.json()).then(h=>{if(h.status==='disabled'){a.disabled=b.disabled=p.disabled=true;say('Your link works. The login is not switched on yet, so there is nothing to do here today. Bookmark this page and close it.')}}).catch(()=>{});
 </script></html>
